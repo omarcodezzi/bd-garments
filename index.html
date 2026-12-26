@@ -406,7 +406,7 @@ function renderCart() {
   $('lines').innerHTML = t.lines.map((l) => {
     const p = t.P[l.id], u = unitPrice(p), pcs = l.pieces || l.qty;
     const qtyText = l.unit === 'bundle' ? toBn(l.qty) + ' বান্ডেল (' + toBn(pcs) + ' পিস)' : toBn(l.qty) + ' পিস';
-    const sizeSel = retail ? '<select class="csize" aria-label="সাইজ" data-act="csize" data-key="' + esc(l.key) + '">' +
+    const sizeSel = retail ? '<select class="csize" aria-label="সাইজ" data-csize="1" data-key="' + esc(l.key) + '">' +
       p.sizeList.map((z) => '<option value="' + esc(z) + '"' + (z === l.size ? ' selected' : '') + '>' + esc(toBn(z)) + '</option>').join('') +
     '</select>' : '';
     const detail = retail
@@ -464,7 +464,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('zoomMod
 document.querySelectorAll('.zone').forEach((b) => { b.onclick = () => { S.zone = b.dataset.zone; renderCart(); }; });
 
 $('lines').addEventListener('change', (e) => {
-  const sel = e.target.closest('[data-act="csize"]');
+  const sel = e.target.closest('[data-csize]');
   if (!sel || S.mode !== 'retail') return;
   const oldKey = sel.dataset.key, newSize = sel.value;
   const item = S.cart.find((l) => l.key === oldKey);
@@ -487,7 +487,7 @@ $('lines').addEventListener('change', (e) => {
 });
 
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-act]'); if (!b) return;
+  const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'SELECT') return;
   const act = b.dataset.act, id = b.dataset.id, retail = S.mode === 'retail';
   const unit = retail ? 'piece' : 'bundle';
   const qty = S.qty[id] || 1;
