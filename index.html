@@ -332,8 +332,8 @@ function renderProducts() {
     const totalPcs = unit === 'bundle' ? qty * BUNDLE_SIZE : qty;
 
     const priceHtml = retail
-      ? '১ পিস: ৳ ৮০০ · ২ পিস: ৳ ১,৫০০ · ৩ পিস: ৳ ২,০০০'
-      : 'পাইকারি: ৳ ৪২০ / পিস · ৮ পিস বান্ডিল (৳ ৩,৩৬০)';
+      ? ''
+      : '<div class="price">পাইকারি: ৳ ৪২০ / পিস · ৮ পিস বান্ডিল (৳ ৩,৩৬০)</div>';
 
     const packsHtml = retail
       ? '<div class="packs">' +
@@ -368,7 +368,7 @@ function renderProducts() {
     return '<div class="card"><div class="ph" data-act="zoom" data-id="' + esc(p.id) + '"><img loading="lazy" src="' + esc(p.img) + '" alt="' + esc(p.name) + '">' +
       '<span class="tag">' + esc(p.tag) + '</span><span class="zoom-hint">বড় ছবি</span></div><div class="body">' +
       '<h3>' + esc(p.name) + '</h3><div class="pts">' + p.points.map((t) => '<div>' + esc(t) + '</div>').join('') + '</div>' +
-      '<div class="price">' + priceHtml + '</div>' + packsHtml + chips +
+      priceHtml + packsHtml + chips +
       '<div class="qtyrow"><div class="qty"><button type="button" aria-label="কমান" data-act="dec" data-id="' + esc(p.id) + '">−</button><span>' + qty +
       '</span><button type="button" aria-label="বাড়ান" data-act="inc" data-id="' + esc(p.id) + '">+</button></div>' + unitToggle + '</div>' +
       bundleNote +
