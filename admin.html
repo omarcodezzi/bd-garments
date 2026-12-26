@@ -75,19 +75,26 @@ th{background:#F8FAFC;color:var(--navy);font-weight:700}
   <section id="loginView" class="card login-box">
     <h2 style="margin:0 0 6px;color:var(--navy)">Admin Login</h2>
     <p style="margin:0 0 18px;color:var(--muted);font-size:14px">
-      Enter the <code>ADMIN_KEY</code> configured in your Google Apps Script Properties.
+      Sign in with your admin username and password.
     </p>
     <form id="loginForm">
       <div class="field">
-        <label for="adminKeyInput">Admin Key</label>
-        <input id="adminKeyInput" type="password" placeholder="Enter admin key" required autocomplete="current-password">
+        <label for="usernameInput">Username</label>
+        <input id="usernameInput" type="text" placeholder="Enter username" required autocomplete="username">
       </div>
       <div class="field">
-        <label for="sheetUrlInput">Apps Script Web App URL</label>
-        <input id="sheetUrlInput" type="url" required>
+        <label for="adminKeyInput">Password</label>
+        <input id="adminKeyInput" type="password" placeholder="Enter password" required autocomplete="current-password">
       </div>
       <button type="submit" id="loginBtn" class="btn btn-green" style="width:100%">Sign In</button>
       <p id="loginErr" class="err hidden"></p>
+      <details style="margin-top:14px;font-size:13px;color:var(--muted)">
+        <summary style="cursor:pointer;font-weight:600">Advanced: Apps Script URL</summary>
+        <div class="field" style="margin-top:10px;margin-bottom:0">
+          <label for="sheetUrlInput">Apps Script Web App URL</label>
+          <input id="sheetUrlInput" type="url" required>
+        </div>
+      </details>
     </form>
   </section>
 
@@ -143,27 +150,27 @@ th{background:#F8FAFC;color:var(--navy);font-weight:700}
           <div class="grid-form">
             <div class="field">
               <label for="pId">ID *</label>
-              <input id="pId" placeholder="e.g. c11" required>
+              <input id="pId" placeholder="e.g. sb13" required>
             </div>
             <div class="field">
               <label for="pName">Name *</label>
-              <input id="pName" placeholder="কার্গো প্যান্ট — অলিভ" required>
+              <input id="pName" placeholder="সেমি ব্যাগি প্যান্ট — নতুন কালার" required>
             </div>
             <div class="field">
               <label for="pTag">Tag</label>
-              <input id="pTag" placeholder="সিক্স পকেট">
+              <input id="pTag" placeholder="ক্লাসিক ডেনিম">
             </div>
             <div class="field">
               <label for="pSizes">Sizes</label>
-              <input id="pSizes" value="28-36">
+              <input id="pSizes" value="29,30,31,32,33,34,35,36">
             </div>
             <div class="field">
               <label for="pRetail">Retail Price (৳)</label>
-              <input id="pRetail" type="number" min="0" value="950">
+              <input id="pRetail" type="number" min="0" value="800">
             </div>
             <div class="field">
               <label for="pWholesale">Wholesale Price (৳)</label>
-              <input id="pWholesale" type="number" min="0" value="600">
+              <input id="pWholesale" type="number" min="0" value="420">
             </div>
             <div class="field">
               <label for="pImage">Image URL (optional)</label>
@@ -216,6 +223,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 
 const state = {
   url: localStorage.getItem('bdg_sheet_url') || DEFAULT_SHEET_URL,
+  username: sessionStorage.getItem('bdg_admin_user') || '',
   key: sessionStorage.getItem('bdg_admin_key') || '',
   tab: 'orders',
   orders: [],
@@ -223,9 +231,10 @@ const state = {
 };
 
 $('sheetUrlInput').value = state.url;
+$('usernameInput').value = localStorage.getItem('bdg_last_user') || '';
 
 async function apiGet(action) {
-  const qs = new URLSearchParams({ action, key: state.key });
+  const qs = new URLSearchParams({ action, username: state.username, key: state.key });
   const res = await fetch(state.url + '?' + qs.toString());
   const data = await res.json();
   if (!data.ok) throw new Error(data.error || 'Request failed');
@@ -237,7 +246,7 @@ async function apiPost(payload) {
     method: 'POST',
     mode: 'no-cors',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ ...payload, key: state.key })
+    body: JSON.stringify({ ...payload, username: state.username, key: state.key })
   });
 }
 
@@ -328,16 +337,19 @@ $('loginForm').onsubmit = async (e) => {
   e.preventDefault();
   $('loginErr').classList.add('hidden');
   $('loginBtn').disabled = true;
-  state.url = $('sheetUrlInput').value.trim();
+  state.url = $('sheetUrlInput').value.trim() || DEFAULT_SHEET_URL;
+  state.username = $('usernameInput').value.trim();
   state.key = $('adminKeyInput').value.trim();
   try {
     await apiGet('adminLogin');
     localStorage.setItem('bdg_sheet_url', state.url);
+    localStorage.setItem('bdg_last_user', state.username);
+    sessionStorage.setItem('bdg_admin_user', state.username);
     sessionStorage.setItem('bdg_admin_key', state.key);
     showView(true);
     await loadAll();
   } catch (err) {
-    $('loginErr').textContent = err.message || 'Login failed. Check your Admin Key and Web App URL.';
+    $('loginErr').textContent = err.message || 'Login failed. Check your Username and Password.';
     $('loginErr').classList.remove('hidden');
   } finally {
     $('loginBtn').disabled = false;
@@ -345,7 +357,9 @@ $('loginForm').onsubmit = async (e) => {
 };
 
 $('logoutBtn').onclick = () => {
+  sessionStorage.removeItem('bdg_admin_user');
   sessionStorage.removeItem('bdg_admin_key');
+  state.username = '';
   state.key = '';
   $('adminKeyInput').value = '';
   showView(false);
@@ -402,7 +416,7 @@ $('prodForm').onsubmit = async (e) => {
 
 $('resetProdBtn').onclick = () => {
   $('prodForm').reset();
-  $('pSizes').value = '28-36';
+  $('pSizes').value = '29,30,31,32,33,34,35,36';
   $('prodMsg').className = 'hidden';
 };
 
