@@ -123,7 +123,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <a class="logo" href="#top"><img src="img/logo.jpg" alt="BD Garments"></a>
 <a class="cartbtn" href="#checkout">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6"/></svg>
-<span class="t">অর্ডার তালিকা</span> (<span id="cartCount">0</span>)</a>
+<span class="t">অর্ডার তালিকা</span> (<span id="cartCount">০</span>)</a>
 </div></header>
 
 <div class="hero" id="top"><div class="wrap split" style="align-items:center">
@@ -197,15 +197,15 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <p id="empty" class="muted" style="margin:0 0 12px">এখনো কোনো পণ্য যোগ করা হয়নি। উপরের কালেকশন থেকে বেছে নিন।</p>
 <div id="lines"></div>
 <div id="retailSum">
-<div class="row"><span>নিয়মিত মূল্য</span><span>৳ <span id="regularTotal">0</span></span></div>
-<div id="comboSaveRow" class="combo-save hidden"><span>কম্বো অফার সাশ্রয়</span><span>− ৳ <span id="comboSaveAmt">0</span></span></div>
-<div class="row"><span>সাবটোটাল</span><span>৳ <span id="subtotal">0</span></span></div>
-<div class="row"><span>ডেলিভারি চার্জ</span><span>৳ <span id="delivery">0</span></span></div>
-<div class="row total"><span>মোট (ক্যাশ অন ডেলিভারি)</span><span>৳ <span id="total">0</span></span></div>
+<div class="row"><span>নিয়মিত মূল্য</span><span>৳ <span id="regularTotal">০</span></span></div>
+<div id="comboSaveRow" class="combo-save hidden"><span>কম্বো অফার সাশ্রয়</span><span>− ৳ <span id="comboSaveAmt">০</span></span></div>
+<div class="row"><span>সাবটোটাল</span><span>৳ <span id="subtotal">০</span></span></div>
+<div class="row"><span>ডেলিভারি চার্জ</span><span>৳ <span id="delivery">০</span></span></div>
+<div class="row total"><span>মোট (ক্যাশ অন ডেলিভারি)</span><span>৳ <span id="total">০</span></span></div>
 </div>
 <div id="wsSum" class="hidden">
-<p style="margin:14px 0 0">মোট <b id="pieces">0</b> পিস।</p>
-<div class="row total"><span>মোট পাইকারি মূল্য</span><span>৳ <span id="wsTotal">0</span></span></div>
+<p style="margin:14px 0 0">মোট <b id="pieces">০</b> পিস।</p>
+<div class="row total"><span>মোট পাইকারি মূল্য</span><span>৳ <span id="wsTotal">০</span></span></div>
 <p class="muted" style="margin:8px 0 0;font-size:14px">৮ পিস বান্ডিল (সাইজ ২৯–৩৬) · ডেলিভারি ও কুরিয়ার চার্জ অর্ডার কনফার্মের সময় জানানো হবে।</p>
 </div>
 <p id="err" class="err hidden"></p>
@@ -289,7 +289,8 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const BN = '০১২৩৪৫৬৭৮৯';
 const toEn = (v) => String(v == null ? '' : v).replace(/[০-৯]/g, (d) => BN.indexOf(d));
-const tk = (n) => Number(n || 0).toLocaleString('en-IN');
+const toBn = (v) => String(v == null ? '' : v).replace(/\d/g, (d) => BN[d]);
+const tk = (n) => toBn(Number(n || 0).toLocaleString('en-IN'));
 
 function calcComboSubtotal(q) {
   const qty = Math.max(0, Math.floor(Number(q) || 0));
@@ -313,7 +314,7 @@ function renderFilters() {
   const tags = ['সব', 'ক্লাসিক ডেনিম', 'স্মার্ট 3D'];
   $('catFilters').innerHTML = tags.map((t) => {
     const count = t === 'সব' ? S.products.length : S.products.filter((p) => p.tag === t).length;
-    return '<button type="button" class="fchip' + (S.cat === t ? ' on' : '') + '" data-cat="' + esc(t) + '">' + esc(t) + ' (' + count + ')</button>';
+    return '<button type="button" class="fchip' + (S.cat === t ? ' on' : '') + '" data-cat="' + esc(t) + '">' + esc(t) + ' (' + toBn(count) + ')</button>';
   }).join('');
 }
 
@@ -341,7 +342,7 @@ function renderProducts() {
 
     const chips = retail
       ? '<div><div style="font-weight:600;font-size:13px;margin-bottom:5px">সাইজ বেছে নিন:</div><div class="chips" role="group" aria-label="সাইজ">' + p.sizeList.map((z) =>
-          '<button type="button" class="chip' + (picked === z ? ' on' : '') + (need ? ' need' : '') + '" data-act="size" data-id="' + esc(p.id) + '" data-z="' + esc(z) + '">' + esc(z) + '</button>').join('') + '</div></div>'
+          '<button type="button" class="chip' + (picked === z ? ' on' : '') + (need ? ' need' : '') + '" data-act="size" data-id="' + esc(p.id) + '" data-z="' + esc(z) + '">' + esc(toBn(z)) + '</button>').join('') + '</div></div>'
       : '<div style="font-size:14px"><b>সাইজ:</b> ২৯, ৩০, ৩১, ৩২, ৩৩, ৩৪, ৩৫, ৩৬ (৮ পিস বান্ডিল)</div>';
 
     const unitToggle = retail
@@ -350,7 +351,7 @@ function renderProducts() {
 
     const bundleNote = !retail
       ? '<div class="muted" style="font-size:13px">' +
-          qty + ' বান্ডেল = ' + totalPcs + ' পিস · ৳ ' + tk(totalPcs * WHOLESALE_PRICE) +
+          toBn(qty) + ' বান্ডেল = ' + toBn(totalPcs) + ' পিস · ৳ ' + tk(totalPcs * WHOLESALE_PRICE) +
         '</div>'
       : '';
 
@@ -360,7 +361,7 @@ function renderProducts() {
       '<span class="tag">' + esc(p.tag) + '</span><span class="zoom-hint">বড় ছবি</span></div><div class="body">' +
       '<h3>' + esc(p.name) + '</h3><div class="pts">' + p.points.map((t) => '<div>' + esc(t) + '</div>').join('') + '</div>' +
       priceHtml + packsHtml + chips +
-      '<div class="qtyrow"><div class="qty"><button type="button" aria-label="কমান" data-act="dec" data-id="' + esc(p.id) + '">−</button><span>' + qty +
+      '<div class="qtyrow"><div class="qty"><button type="button" aria-label="কমান" data-act="dec" data-id="' + esc(p.id) + '">−</button><span>' + toBn(qty) +
       '</span><button type="button" aria-label="বাড়ান" data-act="inc" data-id="' + esc(p.id) + '">+</button></div>' + unitToggle + '</div>' +
       bundleNote +
       '<button type="button" class="add' + (need ? ' need' : inCart ? ' in' : '') + '" data-act="add" data-id="' + esc(p.id) + '">' + label + '</button></div></div>';
@@ -386,12 +387,12 @@ function totals() {
 function renderCart() {
   const retail = S.mode === 'retail';
   const t = totals();
-  $('cartCount').textContent = t.pieces || t.lines.length;
+  $('cartCount').textContent = toBn(t.pieces || t.lines.length);
   $('typeLabel').textContent = retail ? 'খুচরা' : 'পাইকারি';
   $('formTitle').textContent = retail ? 'অর্ডার করতে নিচের তথ্যগুলো দিন' : 'পাইকারি অর্ডার পাঠান';
   $('formSub').textContent = retail
     ? 'পণ্য হাতে পেয়ে টাকা পরিশোধ করুন · কম্বো অফার (২ পিস ১৫০০/-, ৩ পিস ২০০০/-) অটো প্রযোজ্য'
-    : 'কমপক্ষে ' + WHOLESALE_MIN + ' পিস (১ বান্ডিল = ৮ পিস · ৳ ৪২০/পিস)';
+    : 'কমপক্ষে ' + toBn(WHOLESALE_MIN) + ' পিস (১ বান্ডিল = ৮ পিস · ৳ ৪২০/পিস)';
   $('shopWrap').classList.toggle('hidden', retail);
   $('zoneWrap').classList.toggle('hidden', !retail);
   $('retailSum').classList.toggle('hidden', !retail);
@@ -400,8 +401,8 @@ function renderCart() {
 
   $('lines').innerHTML = t.lines.map((l) => {
     const p = t.P[l.id], u = unitPrice(p), pcs = l.pieces || l.qty;
-    const qtyText = l.unit === 'bundle' ? l.qty + ' বান্ডেল (' + pcs + ' পিস)' : l.qty + ' পিস';
-    const detail = retail ? 'সাইজ ' + l.size + ' × ' + qtyText : qtyText + ' · সাইজ ' + p.sizes;
+    const qtyText = l.unit === 'bundle' ? toBn(l.qty) + ' বান্ডেল (' + toBn(pcs) + ' পিস)' : toBn(l.qty) + ' পিস';
+    const detail = retail ? 'সাইজ ' + toBn(l.size) + ' × ' + qtyText : qtyText + ' · সাইজ ' + toBn(p.sizes);
     return '<div class="line"><div style="min-width:0"><div style="font-weight:600">' + esc(p.name) + '</div><div class="muted" style="font-size:14px">' + esc(detail) +
       '</div></div><div style="display:flex;align-items:center;gap:8px;flex:none"><b>' + (u ? '৳ ' + tk(u * pcs) : '') +
       '</b><button type="button" class="rm" aria-label="বাদ দিন" data-act="rm" data-key="' + esc(l.key) + '">×</button></div></div>';
@@ -413,12 +414,12 @@ function renderCart() {
   $('subtotal').textContent = tk(t.subtotal);
   $('delivery').textContent = tk(t.delivery);
   $('total').textContent = tk(t.total);
-  $('pieces').textContent = t.pieces;
+  $('pieces').textContent = toBn(t.pieces);
   $('wsTotal').textContent = tk(t.subtotal);
   $('wsTotal').parentElement.parentElement.classList.toggle('hidden', !t.allPriced);
   document.querySelectorAll('.zone').forEach((b) => b.classList.toggle('on', b.dataset.zone === S.zone));
-  document.querySelectorAll('.dIn').forEach((e) => { e.textContent = DELIVERY_IN; });
-  document.querySelectorAll('.dOut').forEach((e) => { e.textContent = DELIVERY_OUT; });
+  document.querySelectorAll('.dIn').forEach((e) => { e.textContent = tk(DELIVERY_IN); });
+  document.querySelectorAll('.dOut').forEach((e) => { e.textContent = tk(DELIVERY_OUT); });
   $('submit').disabled = S.sending;
   $('submit').textContent = S.sending
     ? 'পাঠানো হচ্ছে…'
@@ -463,7 +464,7 @@ document.addEventListener('click', (e) => {
       $('zoomImg').src = p.img;
       $('zoomImg').alt = p.name;
       $('zoomTitle').textContent = p.name;
-      $('zoomMeta').textContent = 'সাইজ: ' + p.sizes + ' · খুচরা: ১ পিস ৮০০/-, ২ পিস ১৫০০/-, ৩ পিস ২০০০/- · পাইকারি: ৪২০/- (৮ পিস বান্ডিল)';
+      $('zoomMeta').textContent = 'সাইজ: ' + toBn(p.sizes) + ' · খুচরা: ১ পিস ৮০০/-, ২ পিস ১৫০০/-, ৩ পিস ২০০০/- · পাইকারি: ৪২০/- (৮ পিস বান্ডিল)';
       $('zoomModal').classList.remove('hidden');
     }
     return;
@@ -491,7 +492,7 @@ $('submit').onclick = async () => {
   const name = $('fName').value.trim(), phone = $('fPhone').value.trim().replace(/[\s-]/g, ''), address = $('fAddress').value.trim(), shop = $('fShop').value.trim();
   let err = '';
   if (!t.lines.length) err = 'অন্তত একটি পণ্য তালিকায় যোগ করুন।';
-  else if (!retail && t.pieces < WHOLESALE_MIN) err = 'পাইকারি অর্ডার কমপক্ষে ' + WHOLESALE_MIN + ' পিস (১ বান্ডিল)।';
+  else if (!retail && t.pieces < WHOLESALE_MIN) err = 'পাইকারি অর্ডার কমপক্ষে ' + toBn(WHOLESALE_MIN) + ' পিস (১ বান্ডিল)।';
   else if (!name) err = 'আপনার নাম লিখুন।';
   else if (!/^01\d{9}$/.test(toEn(phone))) err = 'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন।';
   else if (!address) err = 'সম্পূর্ণ ঠিকানা লিখুন।';
@@ -518,7 +519,7 @@ $('submit').onclick = async () => {
   $('doneTitle').textContent = 'ধন্যবাদ, ' + name + '!';
   $('doneLine').textContent = retail
     ? 'আপনার অর্ডার গ্রহণ করা হয়েছে' + (t.allPriced ? ' — মোট ৳ ' + tk(t.total) + ' (ক্যাশ অন ডেলিভারি)।' : '।')
-    : 'আপনার পাইকারি অর্ডার পেয়েছি (' + t.pieces + ' পিস · ৳ ' + tk(t.subtotal) + ')।';
+    : 'আপনার পাইকারি অর্ডার পেয়েছি (' + toBn(t.pieces) + ' পিস · ৳ ' + tk(t.subtotal) + ')।';
   $('donePhone').textContent = 'অর্ডার কনফার্ম করতে শীঘ্রই ' + phone + ' নম্বরে যোগাযোগ করা হবে।';
   $('formBox').classList.add('hidden'); $('doneBox').classList.remove('hidden');
   $('checkout').scrollIntoView({ behavior: 'smooth' });
